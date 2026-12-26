@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+phishnet/artifacts/*.pkl

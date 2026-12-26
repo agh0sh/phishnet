@@ -1,0 +1,106 @@
+{
+  "dataset": "PhiUSIIL Phishing URL Dataset (UCI #967, CC BY 4.0)",
+  "dataset_rows_total": 235795,
+  "rows_used": 39999,
+  "train_rows": 31999,
+  "test_rows": 8000,
+  "accuracy": 0.9935,
+  "precision": 0.9956,
+  "recall": 0.9892,
+  "f1": 0.9924,
+  "confusion_matrix": [
+    [
+      4560,
+      15
+    ],
+    [
+      37,
+      3388
+    ]
+  ],
+  "model": "RandomForestClassifier(n_estimators=200, min_samples_leaf=2)",
+  "features": [
+    "url_length",
+    "host_length",
+    "path_length",
+    "query_length",
+    "domain_length",
+    "tld_length",
+    "subdomain_count",
+    "is_ip_host",
+    "has_at_symbol",
+    "has_https",
+    "has_port",
+    "hyphen_count_host",
+    "digit_ratio",
+    "letter_ratio",
+    "special_ratio",
+    "digit_count_host",
+    "dot_count_host",
+    "slash_count_path",
+    "query_param_count",
+    "equals_count",
+    "ampersand_count",
+    "percent_count",
+    "underscore_count",
+    "tilde_count",
+    "host_entropy",
+    "path_entropy",
+    "domain_entropy",
+    "suspicious_tld",
+    "is_shortener",
+    "brand_impersonation_count",
+    "lure_keyword_count",
+    "has_punycode",
+    "mixed_script_host",
+    "double_slash_in_path",
+    "has_fragment",
+    "path_has_file_ext",
+    "longest_word_length",
+    "vowel_ratio_domain",
+    "has_hex_encoding",
+    "redirect_param"
+  ],
+  "top_features": [
+    [
+      "has_https",
+      0.2730492085055124
+    ],
+    [
+      "path_length",
+      0.09772104043870994
+    ],
+    [
+      "path_entropy",
+      0.09079249972736972
+    ],
+    [
+      "host_entropy",
+      0.05683447993605249
+    ],
+    [
+      "url_length",
+      0.05416765969782347
+    ],
+    [
+      "subdomain_count",
+      0.05228994743377443
+    ],
+    [
+      "digit_ratio",
+      0.04977706611521976
+    ],
+    [
+      "digit_count_host",
+      0.04675280299481643
+    ],
+    [
+      "dot_count_host",
+      0.046644090256588874
+    ],
+    [
+      "host_length",
+      0.042626875549208854
+    ]
+  ]
+}
