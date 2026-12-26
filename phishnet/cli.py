@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .email_analysis import analyze_email
-from .model import MODEL_PATH, PhishNetModel
+from .model import PhishNetModel, model_exists
 from .report import email_report, url_report
 
 _BAND_LABEL = {"safe": "🟢 SAFE", "suspicious": "🟡 SUSPICIOUS",
@@ -14,7 +14,7 @@ _BAND_LABEL = {"safe": "🟢 SAFE", "suspicious": "🟡 SUSPICIOUS",
 
 
 def _load_model() -> PhishNetModel:
-    if not MODEL_PATH.exists():
+    if not model_exists():
         sys.exit("Model not found. Train it first: python scripts/train.py")
     return PhishNetModel.load()
 
@@ -39,7 +39,7 @@ def cmd_check(args) -> int:
 
 def cmd_email(args) -> int:
     raw = Path(args.file).read_text(errors="ignore")
-    model = _load_model() if MODEL_PATH.exists() else None
+    model = _load_model() if model_exists() else None
     report = analyze_email(raw, url_scorer=model.score_url if model else None)
     if args.report:
         print(email_report(report))

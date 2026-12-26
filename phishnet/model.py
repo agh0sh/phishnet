@@ -1,6 +1,8 @@
 """PhishNet URL classifier: training, persistence, and explained scoring."""
 from __future__ import annotations
 
+import base64
+import io
 import json
 import lzma
 import pickle
@@ -12,6 +14,10 @@ from .features import FEATURE_NAMES, extract_features, feature_vector
 MODEL_DIR = Path(__file__).parent / "artifacts"
 MODEL_PATH = MODEL_DIR / "model.pkl.xz"
 LEGACY_MODEL_PATH = MODEL_DIR / "model.pkl"
+# Base64 copy of the xz model: lets the artifact travel through text-only
+# channels (and diffs stay reviewable as "binary changed"). Loader prefers
+# the raw .xz when present.
+MODEL_B64_PATH = MODEL_DIR / "model.pkl.xz.b64"
 METRICS_PATH = MODEL_DIR / "metrics.json"
 
 # Plain-English explanations for signals, keyed by feature name.
@@ -73,6 +79,11 @@ TRUSTED_DOMAINS = {
 }
 
 
+def model_exists() -> bool:
+    return (MODEL_PATH.exists() or MODEL_B64_PATH.exists()
+            or LEGACY_MODEL_PATH.exists())
+
+
 def band_for(score: int) -> str:
     if score >= 70:
         return "phishing"
@@ -92,8 +103,13 @@ class PhishNetModel:
         # Shipped model is xz-compressed (~2.4 MB vs ~25 MB raw) so it can
         # live in git and deploy serverlessly; fall back to a legacy
         # uncompressed model.pkl from older local training runs.
-        if not Path(path).exists() and LEGACY_MODEL_PATH.exists():
-            path = LEGACY_MODEL_PATH
+        if not Path(path).exists():
+            if MODEL_B64_PATH.exists():
+                raw = base64.b64decode(MODEL_B64_PATH.read_bytes())
+                payload = pickle.loads(lzma.decompress(raw))
+                return cls(payload["estimator"], payload["feature_importances"])
+            if LEGACY_MODEL_PATH.exists():
+                path = LEGACY_MODEL_PATH
         opener = lzma.open if str(path).endswith(".xz") else open
         with opener(path, "rb") as fh:
             payload = pickle.load(fh)
