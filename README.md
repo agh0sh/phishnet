@@ -6,7 +6,7 @@ Built by [Aaron Ghosh](https://github.com/agh0sh) — CS @ University of Florida
 
 ## Live demo
 
-**Try it:** <!-- LIVE_DEMO_URL --> (Vercel deployment — paste a URL or raw email, get an explained verdict)
+**Try it:** https://phishnet-agh0sh.vercel.app (Vercel deployment — paste a URL or raw email, get an explained verdict)
 
 The trained model ships in the repo as `phishnet/artifacts/model.pkl.xz` (~2.4 MB xz-compressed, down from ~25 MB raw — same 200-tree RandomForest, same metrics below), so the demo and a fresh clone work with no training step.
 
