@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import lzma
 import pickle
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,7 +10,8 @@ from pathlib import Path
 from .features import FEATURE_NAMES, extract_features, feature_vector
 
 MODEL_DIR = Path(__file__).parent / "artifacts"
-MODEL_PATH = MODEL_DIR / "model.pkl"
+MODEL_PATH = MODEL_DIR / "model.pkl.xz"
+LEGACY_MODEL_PATH = MODEL_DIR / "model.pkl"
 METRICS_PATH = MODEL_DIR / "metrics.json"
 
 # Plain-English explanations for signals, keyed by feature name.
@@ -87,13 +89,20 @@ class PhishNetModel:
     # ---- persistence -------------------------------------------------
     @classmethod
     def load(cls, path: Path = MODEL_PATH) -> "PhishNetModel":
-        with open(path, "rb") as fh:
+        # Shipped model is xz-compressed (~2.4 MB vs ~25 MB raw) so it can
+        # live in git and deploy serverlessly; fall back to a legacy
+        # uncompressed model.pkl from older local training runs.
+        if not Path(path).exists() and LEGACY_MODEL_PATH.exists():
+            path = LEGACY_MODEL_PATH
+        opener = lzma.open if str(path).endswith(".xz") else open
+        with opener(path, "rb") as fh:
             payload = pickle.load(fh)
         return cls(payload["estimator"], payload["feature_importances"])
 
     def save(self, path: Path = MODEL_PATH) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as fh:
+        opener = lzma.open if str(path).endswith(".xz") else open
+        with opener(path, "wb", preset=6) as fh:
             pickle.dump({"estimator": self.estimator,
                          "feature_importances": self.feature_importances}, fh)
 

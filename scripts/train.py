@@ -26,7 +26,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
 from sklearn.model_selection import train_test_split
 
 from phishnet.features import FEATURE_NAMES, feature_vector
-from phishnet.model import METRICS_PATH, PhishNetModel
+from phishnet.model import METRICS_PATH, MODEL_PATH, PhishNetModel
 
 DATA_URL = ("https://archive.ics.uci.edu/static/public/967/"
             "phiusiil+phishing+url+dataset.zip")
@@ -116,6 +116,8 @@ def main() -> None:
 
     model = PhishNetModel(clf, importances)
     model.save()
+    metrics["model_artifact"] = MODEL_PATH.name
+    metrics["model_artifact_bytes"] = MODEL_PATH.stat().st_size
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2))
     print(json.dumps({k: metrics[k] for k in

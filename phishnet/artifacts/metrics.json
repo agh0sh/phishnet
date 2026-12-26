@@ -102,5 +102,7 @@
       "host_length",
       0.042626875549208854
     ]
-  ]
+  ],
+  "model_artifact": "model.pkl.xz",
+  "model_artifact_bytes": 2432508
 }

@@ -8,3 +8,4 @@ dist/
 build/
 
 phishnet/artifacts/*.pkl
+!phishnet/artifacts/model.pkl.xz

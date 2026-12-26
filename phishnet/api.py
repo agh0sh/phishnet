@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from .email_analysis import analyze_email
-from .model import MODEL_PATH, PhishNetModel, load_metrics
+from .model import LEGACY_MODEL_PATH, MODEL_PATH, PhishNetModel, load_metrics
 from .report import email_report, url_report
 
 app = FastAPI(title="PhishNet", description="AI phishing/threat detection",
@@ -20,7 +20,7 @@ _model: PhishNetModel | None = None
 def get_model() -> PhishNetModel:
     global _model
     if _model is None:
-        if not MODEL_PATH.exists():
+        if not (MODEL_PATH.exists() or LEGACY_MODEL_PATH.exists()):
             raise HTTPException(503, "Model not trained yet. "
                                      "Run: python scripts/train.py")
         _model = PhishNetModel.load()
@@ -42,7 +42,7 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "model_trained": MODEL_PATH.exists()}
+    return {"status": "ok", "model_trained": MODEL_PATH.exists() or LEGACY_MODEL_PATH.exists()}
 
 
 @app.get("/api/metrics")

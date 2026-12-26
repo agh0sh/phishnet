@@ -4,6 +4,12 @@
 
 Built by [Aaron Ghosh](https://github.com/agh0sh) — CS @ University of Florida, working at the intersection of AI and cybersecurity. This is a clean-room rebuild of an earlier prototype, rebuilt properly: real dataset, honest evaluation, tests, CLI, API, and web UI.
 
+## Live demo
+
+**Try it:** <!-- LIVE_DEMO_URL --> (Vercel deployment — paste a URL or raw email, get an explained verdict)
+
+The trained model ships in the repo as `phishnet/artifacts/model.pkl.xz` (~2.4 MB xz-compressed, down from ~25 MB raw — same 200-tree RandomForest, same metrics below), so the demo and a fresh clone work with no training step.
+
 
 ## Why
 
@@ -65,7 +71,8 @@ git clone https://github.com/agh0sh/phishnet.git
 cd phishnet
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/train.py        # downloads dataset (CC BY 4.0), trains model
+# Model ships in-repo (model.pkl.xz) — no training needed.
+# To retrain from scratch: pip install -r requirements-train.txt && python scripts/train.py
 ```
 
 Then:
@@ -77,7 +84,7 @@ python -m phishnet.cli check "https://github.com/agh0sh"
 python -m phishnet.cli email examples/phishing-email.eml
 python -m phishnet.cli check "<url>" --report   # markdown threat report
 
-# Web UI + API (http://127.0.0.1:8000)
+# Web UI + API (http://127.0.0.1:8000; needs uvicorn from requirements-train.txt)
 python -m phishnet.cli serve
 ```
 
@@ -126,10 +133,16 @@ phishnet/
   cli.py             # phishnet check / email / serve
   api.py             # FastAPI backend
   static/index.html  # single-page web UI, no build step
+api/index.py         # Vercel serverless entrypoint (exposes FastAPI app)
+vercel.json          # rewrites all routes to the Python function
 scripts/train.py     # dataset download + training + evaluation
 tests/               # pytest suite
 examples/            # sample phishing email
 ```
+
+## Deployment (Vercel)
+
+The repo deploys as-is on Vercel's Python runtime: `api/index.py` exposes the FastAPI app, `vercel.json` rewrites every route to it (FastAPI serves the UI at `/` and the API under `/api/*`), `requirements.txt` carries runtime deps only (scikit-learn + FastAPI; pandas/uvicorn are training/local-only in `requirements-train.txt`), and the xz-compressed model (~2.4 MB) is included via `includeFiles`. No build command, root directory = repo root, framework preset = Other.
 
 ## Limitations (honest ones)
 
